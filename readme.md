@@ -156,11 +156,13 @@ Navid
 - [ ] Auto-Zählspiel mit der Casino-Homepage verbinden und Fehler beheben
 
 Amar
-- [ ] Gewinnwahrscheinlichkeiten der Slotmaschinen verbessern und Gewinnmultiplikatoren erhöhen.
-- [ ] Farben und Design der Mines-Spielfelder verbessern.
-- [ ] Den letzten Gewinn und Verlust anzeigen
-- [ ] Einen Neustart-Button für das Mines-Spiel hinzufügen.
+- [x] Gewinnwahrscheinlichkeiten der Slotmaschinen verbessern und Gewinnmultiplikatoren erhöhen.
+- [x] Farben und Design der Mines-Spielfelder verbessern.
+- [x] Den letzten Gewinn und Verlust anzeigen
+- [x] Einen Neustart-Button für das Mines-Spiel hinzufügen.
 - [ ] Eine Anzeige für den persönlichen Höchstgewinn im Mines-Spiel erstellen und dauerhaft speichern.
+
+Ich habe heute die Gewinnchancen und Multiplikatoren bei beiden Slotspielen angepasst. Bei Mines habe ich die Farben der Felder geändert, eine Anzeige für den letzten Gewinn und Verlust sowie einen Neustart Button eingebaut.
 
 ## Schnellstart
 
