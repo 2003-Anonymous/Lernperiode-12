@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 
 using LP_12_API.Models;
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace LP_12_API.Tests;
 
 [Trait("Category", "Integration")]
@@ -177,5 +179,92 @@ public class AccountApiTests : IClassFixture<CasinoApiFactory>
             .PostAsJsonAsync("/Account/me/balance", new BalanceChangeRequest(-5));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    private async Task<string> CreateCodeAsync(double amount, int? maxUses = null)
+    {
+        var code = "T" + Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CasinoContext>();
+        db.RedeemCodes.Add(new RedeemCode { Code = code, Amount = amount, MaxUses = maxUses, IsActive = true });
+        await db.SaveChangesAsync();
+        return code;
+    }
+
+    [Fact] // #98
+    public async Task Redeem_GueltigerCode_SchreibtBetragGut()
+    {
+        var client = await RegisterNewAsync();
+        var code = await CreateCodeAsync(250);
+
+        var response = await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest(code.ToLowerInvariant()));
+        var me = await client.GetFromJsonAsync<AccountDto>("/Account/me");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1250, me!.Balance);
+    }
+
+    [Fact] // #98
+    public async Task Redeem_ZweimalEinloesen_Gibt400UndNurEinmalGeld()
+    {
+        var client = await RegisterNewAsync();
+        var code = await CreateCodeAsync(250);
+
+        var first = await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest(code));
+        var second = await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest(code));
+        var me = await client.GetFromJsonAsync<AccountDto>("/Account/me");
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
+        Assert.Equal(1250, me!.Balance);
+    }
+
+    [Fact] // #98
+    public async Task Redeem_CodeAufgebraucht_Gibt400()
+    {
+        var code = await CreateCodeAsync(100, maxUses: 1);
+        var first = await RegisterNewAsync();
+        var second = await RegisterNewAsync();
+
+        var ok = await first.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest(code));
+        var rejected = await second.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest(code));
+
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+    }
+
+    [Fact] // #98
+    public async Task Redeem_UnbekannterCode_Gibt400()
+    {
+        var client = await RegisterNewAsync();
+
+        var response = await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest("GIBTESNICHT"));
+        var me = await client.GetFromJsonAsync<AccountDto>("/Account/me");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(1000, me!.Balance);
+    }
+
+    [Fact] // #98
+    public async Task Redeem_OhneLogin_Gibt401()
+    {
+        var response = await _factory.CreateClient()
+            .PostAsJsonAsync("/Account/me/redeem", new RedeemRequest("WELCOME500"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact] // #98
+    public async Task Redeem_ZuVieleVersuche_Gibt429()
+    {
+        var client = await RegisterNewAsync();
+
+        for (var i = 0; i < 5; i++)
+        {
+            await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest("FALSCH" + i));
+        }
+        var sixth = await client.PostAsJsonAsync("/Account/me/redeem", new RedeemRequest("FALSCH6"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, sixth.StatusCode);
     }
 }

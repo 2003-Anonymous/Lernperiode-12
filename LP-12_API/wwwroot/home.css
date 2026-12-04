@@ -317,6 +317,65 @@ main {
     line-height: 1.6;
 }
 
+/* ---------- Code einlösen ---------- */
+
+.redeem {
+    max-width: 460px;
+    margin: 32px auto 0;
+    text-align: left;
+}
+
+.redeem label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.redeem-row {
+    display: flex;
+    gap: 10px;
+}
+
+.redeem input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    border: 1px solid var(--line-gold);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.redeem input::placeholder {
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.redeem input:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+.redeem-message {
+    min-height: 22px;
+    margin: 10px 0 0;
+    color: var(--gold-light);
+    font-size: 14px;
+}
+
+.redeem-message.error {
+    color: #ef8a80;
+}
+
+
 .section-head {
     display: flex;
     align-items: center;
