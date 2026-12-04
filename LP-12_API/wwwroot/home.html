@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Casino Royal</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="home.css?v=4">
-    <script src="home.js?v=4" defer></script>
+    <link rel="stylesheet" href="home.css?v=5">
+    <script src="home.js?v=5" defer></script>
     <script src="age-check.js" defer></script>
 </head>
 <body>
@@ -82,6 +82,16 @@
                 <p class="welcome-text">
                     Wähle ein Spiel und setze dein virtuelles Guthaben. Viel Glück!
                 </p>
+
+                <form id="redeem-form" class="redeem" novalidate>
+                    <label for="redeem-code">Hast du einen Code?</label>
+                    <div class="redeem-row">
+                        <input id="redeem-code" name="code" type="text" maxlength="32"
+                               autocomplete="off" spellcheck="false" placeholder="z.B. WELCOME500">
+                        <button class="btn btn-primary" type="submit">Einlösen</button>
+                    </div>
+                    <p id="redeem-message" class="redeem-message" role="status"></p>
+                </form>
             </section>
 
             <section class="games" aria-labelledby="games-title">
