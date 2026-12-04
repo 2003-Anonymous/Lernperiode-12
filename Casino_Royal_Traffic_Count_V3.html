@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1117">
+  <meta name="description" content="Casino Royal Traffic Count – Autos zählen, Verkehrschaos erleben und mit virtuellem Spielgeld wetten.">
+  <title>Casino Royal | Traffic Count</title>
+  <style>
+:root { --bg:#0a1014; --panel:#121c22; --line:#ddbe7a34; --gold:#e4c682; --gold-light:#fff0be; --text:#f4f2ea; --muted:#a8b8b3; --green:#6ac1a3; }
+* {box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% -20%,#243f37,transparent 60%),var(--bg);font-family:Arial,Helvetica,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled,input:disabled{cursor:not-allowed;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fbe5ac;outline-offset:3px}
+.page{max-width:1290px;margin:auto;padding:24px 22px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.monogram{width:45px;height:45px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold-light);font:italic bold 18px Georgia,serif;box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 5px #d8b56f88}
+.brand-name{font:bold 22px Georgia,serif;letter-spacing:.16em;background:linear-gradient(#fff4cd,#c69c55);color:transparent;background-clip:text;text-transform:uppercase}.brand-sub{color:var(--gold);font-size:9px;letter-spacing:.27em;margin-top:5px}
+.topbar-right{display:flex;align-items:center;gap:11px}.quiet-btn{padding:11px 15px;color:var(--gold);border:1px solid var(--line);background:#152124;border-radius:8px;font-size:11px;letter-spacing:.08em;font-weight:700}.quiet-btn:hover{border-color:var(--gold)}
+.wallet{min-width:145px;padding:9px 15px;text-align:right;background:linear-gradient(145deg,#1a302e,#0b1a1a);border:1px solid #e7c5875a;border-radius:8px}.wallet span{display:block;color:var(--muted);font-size:9px;letter-spacing:.13em}.wallet strong{display:block;margin-top:3px;font-size:22px;color:#f1d494}.wallet small{font-size:10px;color:#d1c29f}
+.heading{text-align:center;padding:27px 0 24px}.eyebrow,.section-label{font-size:10px;color:var(--gold);letter-spacing:.22em;font-weight:bold}.heading h1{margin:8px 0;background:linear-gradient(#fff5d7,#ccaa64);background-clip:text;color:transparent;font:normal clamp(40px,6vw,64px) Georgia,serif;letter-spacing:.06em}.lead{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(340px,.85fr);gap:18px}.card{background:linear-gradient(145deg,#19262a,#10191d);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 50px #0006;padding:23px;min-width:0}.card h2{margin:8px 0 9px;font:normal 27px Georgia,serif}.muted{color:var(--muted);font-size:12px;line-height:1.65;margin:0}.aside{display:flex;flex-direction:column;gap:18px}
+.live-indicator{float:right;letter-spacing:.08em;color:#9db5aa;font-size:9px}.live-indicator.running{color:#f6d792}.live-indicator:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ac1a3;margin-right:6px}.live-indicator.running:before{background:#f4cf77;box-shadow:0 0 10px #d9b767}
+.status-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 18px}.stat{background:#0b1619;border:1px solid #dfbe7a2b;border-radius:8px;padding:12px 8px;text-align:center}.stat span{display:block;color:#a7b5ad;font-size:10px;letter-spacing:.065em}.stat strong{display:block;font-size:25px;color:#f2d69a;margin-top:7px;transition:transform .1s}.stat strong.bump{animation:bump .3s ease}
+@keyframes bump{40%{transform:scale(1.24);color:#fff1bf}}
+.street-scene{margin-top:7px;border:1px solid #c7aa695a;border-radius:12px;background:linear-gradient(145deg,#1a3430,#1f4238);padding:15px 11px;box-shadow:inset 0 0 35px #061b15;transition:background .6s}.street-title{display:flex;justify-content:space-between;gap:10px;color:#b7cabe;font-size:10px;letter-spacing:.11em;margin:0 4px 13px}
+.scenery{position:relative;padding:5px;background:linear-gradient(180deg,#2f584c,#142a27);border-radius:7px;overflow:hidden;transition:background .9s}.scene-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 75% 20%,#ffd49613,transparent 35%);transition:background .8s}
+.road{position:relative;height:310px;overflow:hidden;border:5px solid #404b51;border-radius:6px;background:linear-gradient(180deg,#353e43,#30393e 45%,#303b3d);isolation:isolate;transition:background 1.2s,filter .8s}
+.road-texture{position:absolute;inset:0;z-index:0;opacity:.18;background-image:repeating-linear-gradient(125deg,#ffffff0b 0px,#ffffff0b 1px,transparent 1px,transparent 24px),repeating-linear-gradient(90deg,transparent 0 95px,#ffffff12 95px 96px)}
+.road-edge{position:absolute;left:0;right:0;height:5px;background:#f2e4bd;opacity:.72;z-index:1}.top-edge{top:14px}.bottom-edge{bottom:14px}.lane-line{position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#efebd9 0 55px,transparent 55px 98px);opacity:.85;z-index:1}
+.checkpoint{position:absolute;left:54%;top:0;bottom:0;width:0;border-left:3px dashed #f3dc8e;z-index:3;filter:drop-shadow(0 0 2px #f5d3897d);transition:filter .15s}.checkpoint.flash{filter:drop-shadow(0 0 9px #fff19e) brightness(1.9)}.checkpoint-label{position:absolute;z-index:8;top:13px;left:calc(54% + 9px);background:#10191ee9;border:1px solid #dfc2887a;border-radius:4px;color:#f9e5ad;font-size:9px;letter-spacing:.1em;padding:6px 8px;pointer-events:none}
+.vehicles{position:absolute;inset:0;z-index:4;pointer-events:none}.vehicle{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 7px 5px #0008)}.vehicle svg{display:block;width:100%;height:100%;overflow:visible}.vehicle svg .brake{opacity:.24;transition:opacity .1s}.vehicle.braking svg .brake{opacity:1;filter:drop-shadow(0 0 7px #f2373d)}.vehicle .lights{opacity:.05;transition:opacity .3s}
+.vehicle.braking .lights{opacity:.1}.scenery.night .vehicle .lights{opacity:.8;filter:drop-shadow(1px 0 8px #fff7bb)}.vehicle.shadow{opacity:.8}
+.weather-overlay{position:absolute;z-index:6;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}.road.rain .weather-overlay{opacity:.62;background-image:repeating-linear-gradient(113deg,transparent 0 16px,#b8ddea6e 17px,#b8ddea6e 18px,transparent 19px 46px);background-size:120px 155px;animation:rainfall .39s linear infinite}.road.snow .weather-overlay{opacity:.8;background-image:radial-gradient(circle,#fff 1px,transparent 1.7px),radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#fff9 1px,transparent 1.5px);background-size:57px 61px,91px 84px,39px 49px;animation:snowfall 5s linear infinite}.road.fog .weather-overlay{opacity:.92;background:linear-gradient(0deg,#bdc9c968,transparent 45%,#c0cacc42),repeating-linear-gradient(90deg,#d2dedb13 0 100px,#abb7b81f 101px 180px);animation:fogdrift 9s ease-in-out infinite alternate}
+@keyframes rainfall{from{background-position:0 0}to{background-position:-35px 155px}}@keyframes snowfall{from{background-position:0 0,0 0,0 0}to{background-position:-36px 132px,38px 170px,13px 147px}}@keyframes fogdrift{to{transform:translateX(20px)}}
+.night-shade{position:absolute;z-index:2;inset:0;opacity:0;pointer-events:none;background:linear-gradient(125deg,#0715229e,#121b309e);transition:opacity 1.2s}.scenery.night{background:linear-gradient(180deg,#0c1d30,#0a1a23)}.scenery.night .night-shade{opacity:.65}.scenery.night .road{background:linear-gradient(180deg,#212832,#212731)}.scenery.night .road-edge{box-shadow:0 0 4px #fff8b4aa}.scenery.night .checkpoint{box-shadow:-1px 0 9px #efcb77b0}.scenery.rainy .road{background:linear-gradient(180deg,#343f48,#263139)}.scenery.rainy .road-texture{opacity:.34}
+.road-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 4px 2px;font-size:10px;color:#a9c4b2;letter-spacing:.02em}.signal{display:inline-block;width:8px;height:8px;background:#6ac1a3;border-radius:50%;margin-right:7px}.signal.jam{background:#e87d76;box-shadow:0 0 8px #df655c}.signal.busy{background:#eab96c}
+.environment{margin-top:21px;border-top:1px solid var(--line);padding-top:17px}.env-heading{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.env-heading>span:last-child{font-size:10px;color:#819f93}.env-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}.env-grid label{font-size:10px;color:#c1c7b8;letter-spacing:.06em}.env-grid select{margin-top:7px;color:#f0dbab;width:100%;background:#0d191c;border:1px solid #ddbe7a55;border-radius:7px;padding:10px 12px;cursor:pointer}.weather-note{color:#8fa99a;font-size:11px;margin:12px 0 0;line-height:1.5}
+.field-label{display:block;color:#b8c7bb;font-size:11px;margin:19px 0 9px}.choice-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{cursor:pointer;min-width:0}.choice input{position:absolute;opacity:0;width:1px;height:1px}.choice span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:11px 3px;min-height:86px;border:1px solid #ddbe7a43;border-radius:7px;text-align:center;background:#0c181a;color:#ddded6;font-size:10px;transition:background .2s,border-color .2s}.choice b{font-size:24px;line-height:1;color:#e8d7ae}.choice small{font-size:9px;color:#92a69b}.choice input:checked+span{background:linear-gradient(125deg,#bf9c58,#f5d991);border-color:#ffe6ae;color:#181812;box-shadow:0 4px 15px #dcb36235}.choice input:checked+span b,.choice input:checked+span small{color:#202018}.choice input:focus-visible+span{outline:2px solid #fff0b7;outline-offset:3px}
+.stake{width:100%;background:#0d191c;color:#f6e2ae;border:1px solid #ddbe7a59;border-radius:7px;font-size:20px;padding:11px 14px;height:52px}.chips-quick{display:flex;gap:8px;margin-top:10px}.chips-quick button{flex:1;min-width:0;padding:8px 3px;background:#132322;color:#d7c99e;border:1px solid #dfbe7a3a;border-radius:5px;font-size:11px;font-weight:bold}.chips-quick button:hover{border-color:var(--gold);background:#26342c}
+.payout-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px;padding:13px;border:1px solid #dabc7744;border-radius:8px;background:#0d191be3}.payout-panel div:last-child{text-align:right}.payout-panel span{display:block;color:#9eaea3;font-size:9px;letter-spacing:.06em;margin-bottom:6px}.payout-panel strong{color:#eddaa5;font-size:16px}
+.start{width:100%;margin-top:18px;border:1px solid #ead18e;border-radius:8px;padding:17px 10px;background:linear-gradient(120deg,#b58e4d,#f9dd9e,#bf9251);color:#2b2114;font-weight:900;letter-spacing:.12em;transition:filter .15s,transform .15s}.start:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}.start:active:not(:disabled){transform:translateY(1px)}
+.result-message{margin-top:13px;min-height:64px;background:#0e1b1e;border:1px solid #dfbe7a2b;border-radius:8px;padding:11px 12px;display:flex;flex-direction:column;justify-content:center;gap:5px}.result-message b{color:#e7d19e;font-size:12px}.result-message span{color:#9cb2a5;font-size:11px;line-height:1.5}.result-message.win{border-color:#5ab18a88;background:#15322a}.result-message.lose{border-color:#aa5e5b8a}.result-message.error{border-color:#cb8975aa}.note{font-size:11px;color:#91afa1;line-height:1.5;margin:12px 0 0}
+.rules{background:#0d1a1d;border:1px solid #ddbe7a29;border-radius:12px;padding:19px 22px}.rules h3{margin:8px 0 10px;font:normal 19px Georgia,serif;color:#ead29b}.rules ol{margin:0;padding-left:19px;color:#b5c4b8;font-size:12px;line-height:1.9}.reset-link{display:block;background:transparent;border:0;border-bottom:1px solid #bfa97860;color:#d9be82;font-size:11px;padding:7px 0 4px;margin-top:13px}.reset-link:hover{color:white}
+.history-section{background:linear-gradient(145deg,#151f24,#0c1619);border:1px solid #ddbe7a34;border-radius:13px;padding:22px 24px;margin-top:20px}.history-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}.history-heading h2{margin:7px 0 0;font:normal 24px Georgia,serif}.history-heading span{font-size:11px;color:#8fa99c}.history-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:19px}.history-metrics>div{border:1px solid #dfbe7a28;background:#0c181be8;padding:12px 10px;border-radius:8px}.history-metrics small{font-size:9px;color:#a0b2a4;letter-spacing:.065em}.history-metrics strong{display:block;margin-top:9px;font-size:22px;color:#edce8b}.history-metrics strong.positive{color:#78c9a4}.history-metrics strong.negative{color:#e89087}.history-heading.recent{margin-top:25px}.history-heading h3{margin:0;font:normal 19px Georgia,serif;color:#ecd4a0}.history-list{display:grid;gap:7px;margin-top:12px}.history-empty{font-size:12px;padding:18px;border:1px dashed #bda06e3a;border-radius:8px;color:#8aa698;text-align:center}.history-item{display:grid;grid-template-columns:95px minmax(0,1fr) 125px;align-items:center;gap:12px;padding:11px 13px;border:1px solid #d9bd7b24;border-radius:7px;background:#0f1a1ced}.history-item .stamp{font-size:10px;color:#9aaea1}.history-item .details{font-size:11px;color:#cbd4ca;line-height:1.45}.history-item .details b{color:#e7d29a}.history-item .outcome{text-align:right;font-weight:700;font-size:12px}.history-item .outcome.win{color:#7ac8a2}.history-item .outcome.lose{color:#ed948c}
+.bottom{border-top:1px solid var(--line);color:#8ba597;font-size:11px;margin-top:25px;padding-top:15px;display:flex;justify-content:space-between;gap:10px}
+@media(max-width:1020px){.layout{grid-template-columns:1fr}.aside{display:grid;grid-template-columns:1.2fr .8fr;align-items:stretch}.road{height:330px}}
+@media(max-width:720px){.page{padding:15px 11px 28px}.brand-name{font-size:18px;letter-spacing:.1em}.monogram{width:39px;height:39px;font-size:16px}.wallet{min-width:111px;padding:7px 10px}.wallet strong{font-size:17px}.wallet small{font-size:9px}.quiet-btn{font-size:9px;padding:10px}.heading{padding:25px 0 21px}.heading h1{font-size:43px}.aside{grid-template-columns:1fr}.card{padding:17px}.road{height:265px}.stat{padding:10px 3px}.stat span{font-size:8px;letter-spacing:0}.stat strong{font-size:22px}.history-section{padding:16px}.history-metrics{grid-template-columns:repeat(2,1fr)}.history-metrics>div:last-child{grid-column:span 2}.history-item{grid-template-columns:65px 1fr 85px;gap:6px}.history-heading>span{display:none}.bottom{flex-wrap:wrap}.env-heading>span:last-child{display:none}}
+@media(max-width:390px){.brand-name{font-size:15px}.brand-sub{font-size:8px}.wallet{min-width:91px}.topbar-right{gap:6px}.choice span{font-size:9px}.payout-panel strong{font-size:13px}.road{height:240px}}
+@media(prefers-reduced-motion:reduce){.road.rain .weather-overlay,.road.snow .weather-overlay,.road.fog .weather-overlay{animation:none!important}*{scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="monogram" aria-hidden="true">CR</div>
+        <div><div class="brand-name">Casino Royal</div><div class="brand-sub">TRAFFIC COUNT · THE GAME</div></div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="quiet-btn" id="soundToggle" aria-pressed="true">TON AN</button>
+        <div class="wallet"><span>SPIELGELD</span><strong id="topBalance">1'000 <small>CHIPS</small></strong></div>
+      </div>
+    </header>
+
+    <section class="heading">
+      <div class="eyebrow">CASINO ROYAL PRESENTS</div>
+      <h1>Traffic Count</h1>
+      <p class="lead">Wie viele Fahrzeuge schaffen es in 15 Sekunden über die Zähllinie? Setze auf deine Vorhersage.</p>
+    </section>
+
+    <main class="layout">
+      <section class="card game-card" aria-label="Rennstrecke und Fahrzeugzähler">
+        <div class="section-label">GAME VIEW <span class="live-indicator" id="gameLight">BEREIT</span></div>
+        <h2>Die Rennstrecke</h2>
+        <p class="muted">Zwei Fahrspuren. Wechselnde Geschwindigkeiten, Stau und unerwartete Verkehrsphasen.</p>
+        <div class="status-bar">
+          <div class="stat"><span>GEZÄHLTE FAHRZEUGE</span><strong id="counter">0</strong></div>
+          <div class="stat"><span>RESTZEIT</span><strong id="timer">15s</strong></div>
+          <div class="stat"><span>RUNDE</span><strong id="roundNumber">01</strong></div>
+        </div>
+
+        <div class="street-scene" id="scene">
+          <div class="street-title"><span>STRECKENANSICHT</span><span id="clockDisplay">TAG · TROCKEN</span></div>
+          <div class="scenery" id="scenery">
+            <div class="scene-glow"></div>
+            <div class="road" id="road" role="img" aria-label="Animierte zweispurige Strasse mit Fahrzeugen und goldener Zähllinie">
+              <div class="road-texture"></div>
+              <div class="lane-line"></div>
+              <div class="road-edge top-edge"></div>
+              <div class="road-edge bottom-edge"></div>
+              <div class="checkpoint" id="checkpoint"></div>
+              <div class="checkpoint-label">ZÄHLLINIE</div>
+              <div class="vehicles" id="vehicles"></div>
+              <div class="weather-overlay" id="weatherOverlay"></div>
+              <div class="night-shade"></div>
+            </div>
+          </div>
+          <div class="road-footer">
+            <span class="status-with-dot"><i class="signal" id="trafficDot"></i><span id="trafficLabel">STRECKE BEREIT</span></span>
+            <span id="speedLabel">Ø GESCHWINDIGKEIT —</span>
+          </div>
+        </div>
+
+        <div class="environment">
+          <div class="env-heading"><span class="section-label">STRECKEN-EINSTELLUNGEN</span><span>Visuelle Effekte · auch während einer Runde</span></div>
+          <div class="env-grid">
+            <label>WETTER
+              <select id="weatherSelect">
+                <option value="auto">Automatisch</option>
+                <option value="clear">Sonnig</option>
+                <option value="rain">Regen</option>
+                <option value="fog">Nebel</option>
+                <option value="snow">Schnee</option>
+              </select>
+            </label>
+            <label>TAGESZEIT
+              <select id="timeSelect">
+                <option value="auto">Automatisch</option>
+                <option value="day">Tag</option>
+                <option value="night">Nacht</option>
+              </select>
+            </label>
+          </div>
+          <p class="weather-note" id="weatherInfo">Im Automatikmodus verändern sich Wetter und Licht während der Fahrt.</p>
+        </div>
+      </section>
+
+      <aside class="aside">
+        <section class="card wager-card" aria-label="Wettsystem mit virtuellem Spielgeld">
+          <div class="section-label">PLACE YOUR PREDICTION</div>
+          <h2>Deine Vorhersage</h2>
+          <p class="muted">Wie viele Fahrzeuge überqueren die goldene Linie innerhalb von 15 Sekunden mindestens?</p>
+          <div class="field-label">MINDESTANZAHL AUSWÄHLEN</div>
+          <div class="choice-list" id="betChoices">
+            <label class="choice"><input type="radio" name="minimum" value="3"><span><b>3</b> Fahrzeuge<small>1.5× Auszahlung</small></span></label>
+            <label class="choice"><input type="radio" name="minimum" value="5" checked><span><b>5</b> Fahrzeuge<small>2.2× Auszahlung</small></span></label>
+            <label class="choice"><input type="radio" name="minimum" value="7"><span><b>7</b> Fahrzeuge<small>3.6× Auszahlung</small></span></label>
+          </div>
+          <label class="field-label" for="stake">EINSATZ (VIRTUELLE CHIPS)</label>
+          <input class="stake" type="number" id="stake" value="37" min="1" step="1" inputmode="numeric">
+          <div class="chips-quick" aria-label="Schnelleinsatz">
+            <button type="button" data-quick="10">10</button>
+            <button type="button" data-quick="25">25</button>
+            <button type="button" data-quick="50">50</button>
+            <button type="button" data-quick="100">100</button>
+          </div>
+          <div class="payout-panel">
+            <div><span>POTENZIELLE AUSZAHLUNG</span><strong id="potentialPayout">81 CHIPS</strong></div>
+            <div><span>DEIN GUTHABEN</span><strong id="panelBalance">1'000 CHIPS</strong></div>
+          </div>
+          <button class="start" id="startButton">RUNDE STARTEN</button>
+          <div class="result-message" id="message" role="status" aria-live="polite"><b>Bereit für deine Wette.</b><span>Wähle eine Mindestanzahl und setze Spielgeld.</span></div>
+          <p class="note">Nur virtuelles Spielgeld. Auszahlung = Einsatz × Faktor, inklusive Einsatz. Kein Echtgeld.</p>
+        </section>
+        <section class="rules" aria-label="Spielregeln">
+          <div class="section-label">HOW TO PLAY</div>
+          <h3>Spielregeln</h3>
+          <ol>
+            <li>Wähle mindestens 3, 5 oder 7 Fahrzeuge und deinen Einsatz.</li>
+            <li>Eine Runde dauert 15 Sekunden. Autos, Lastwagen und Motorräder fahren über die Strecke.</li>
+            <li>Jedes Fahrzeug zählt genau einmal, sobald seine Front die goldene Linie überquert.</li>
+            <li>Erreicht der Zähler dein Ziel, erhältst du die angegebene Auszahlung.</li>
+          </ol>
+          <button class="reset-link" type="button" id="resetBalance">Spielgeld und Statistik zurücksetzen</button>
+        </section>
+      </aside>
+    </main>
+
+    <section class="history-section" aria-label="Spielstatistik und letzte Runden">
+      <div class="history-heading"><div><div class="section-label">PLAYER DASHBOARD</div><h2>Deine Spielstatistik</h2></div><span>Auf diesem Gerät gespeichert</span></div>
+      <div class="history-metrics">
+        <div><small>GESPIELTE RUNDEN</small><strong id="statRounds">0</strong></div>
+        <div><small>GEWONNENE RUNDEN</small><strong id="statWins">0</strong></div>
+        <div><small>GEWINNQUOTE</small><strong id="statRate">0%</strong></div>
+        <div><small>BESTE RUNDE</small><strong id="statBest">0</strong></div>
+        <div><small>GESAMTERGEBNIS</small><strong id="statProfit">0</strong></div>
+      </div>
+      <div class="history-heading recent"><h3>Letzte Runden</h3><span>Deine letzten acht Ergebnisse</span></div>
+      <div class="history-list" id="historyList"><div class="history-empty">Noch keine Runden gespielt.</div></div>
+    </section>
+
+    <footer class="bottom"><span>CASINO ROYAL · TRAFFIC COUNT</span><span>2D-Verkehrssimulation · Spielgeld · Keine Echtgeld-Wetten</span></footer>
+  </div>
+  <script>
+'use strict';
+
+// CASINO ROYAL – Traffic Count. Läuft komplett lokal ohne externe Bibliotheken.
+const ROUND_SECONDS = 15;
+const START_BALANCE = 1000;
+const SAVE_KEY = 'casino-royal-traffic-count-v3';
+const ODDS = {3:1.5, 5:2.2, 7:3.6};
+const TYPES = {
+  sedan: {length:114, height:52, weight:45},
+  suv:   {length:127, height:60, weight:24},
+  truck: {length:166, height:64, weight:14},
+  moto:  {length:75, height:33, weight:17}
+};
+const PAINTS = ['#cba968','#9b4655','#e1e7df','#4b8292','#617568','#b8bdc5','#d1a168','#566f94','#91768b'];
+const WEATHER = ['clear','rain','fog','snow'];
+const WEATHER_LABELS = {clear:'TROCKEN',rain:'REGEN',fog:'NEBEL',snow:'SCHNEE'};
+const $ = id => document.getElementById(id);
+const format = n => Math.round(n).toLocaleString('de-CH');
+const clamp = (n,low,high) => Math.max(low,Math.min(high,n));
+const randint = max => Math.floor(Math.random()*max);
+const pick = items => items[randint(items.length)];
+let audioCtx=null;
+let soundOn=true;
+let balance=START_BALANCE;
+let history=[];
+let stats={played:0,wins:0,best:0,net:0};
+let round=1;
+let active=false;
+let cars=[];
+let nextId=0;
+let count=0;
+let tally={sedan:0,suv:0,truck:0,moto:0};
+let runtime=0;
+let lastFrame=0;
+let elapsed=0;
+let sinceSpawn=0;
+let nextSpawn=.8;
+let lastSecond=ROUND_SECONDS;
+let phase='idle';
+let displayWeather='clear';
+let displayTime='day';
+let demo=true;
+let lastCountPulse=0;
+let frameId=0;
+const road=$('road');
+const vehicleLayer=$('vehicles');
+
+function playTone(hz=500,duration=.08,volume=.04,delay=0,type='sine'){
+  if(!soundOn)return;
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+    audioCtx ||= new Audio();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime+delay;
+    osc.type=type;osc.frequency.setValueAtTime(hz,t);
+    gain.gain.setValueAtTime(.001,t);
+    gain.gain.exponentialRampToValueAtTime(volume,t+.008);
+    gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+duration+.02);
+  }catch(e) { /* Manche Browser erlauben keinen Sound. */ }
+}
+function winSound(){[523,659,784,1046].forEach((f,i)=>playTone(f,.27,.06,i*.12))}
+function loseSound(){playTone(305,.2,.038);playTone(214,.26,.024,.14)}
+$('soundToggle').addEventListener('click',()=>{
+  soundOn=!soundOn;
+  $('soundToggle').textContent=soundOn?'TON AN':'TON AUS';
+  $('soundToggle').setAttribute('aria-pressed',String(soundOn));
+  if(soundOn)playTone(700,.08,.035);
+});
+
+// Fahrzeug-SVGs: eigenständige, detaillierte Draufsichten für vier Fahrzeugtypen.
+// Die Front aller Fahrzeuge zeigt nach rechts.
+function vehicleSvg(type,color,id){
+  const defs=`<defs>
+    <linearGradient id="body${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".36"/><stop offset=".21" stop-color="${color}"/><stop offset=".66" stop-color="${color}"/><stop offset="1" stop-color="#000000" stop-opacity=".46"/></linearGradient>
+    <linearGradient id="glass${id}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d8f7ff"/><stop offset=".36" stop-color="#8bb1bd"/><stop offset="1" stop-color="#233746"/></linearGradient>
+    <linearGradient id="light${id}" x1="0" x2="1"><stop stop-color="#fff9bf" stop-opacity=".67"/><stop offset="1" stop-color="#fff9bf" stop-opacity="0"/></linearGradient>
+    </defs>`;
+  if(type==='moto'){
+    return `<svg viewBox="0 0 78 39" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}
+      <ellipse cx="39" cy="21" rx="32" ry="14" fill="#000" opacity=".25"/>
+      <rect x="3" y="13" width="17" height="13" rx="6" fill="#15191b"/><rect x="59" y="13" width="17" height="13" rx="6" fill="#161a1b"/>
+      <path d="M11 19 L26 13 L50 13 L66 19 L50 26 L26 26 Z" fill="url(#body${id})" stroke="#f0e0bd" stroke-opacity=".65"/>
+      <rect x="27" y="9" width="22" height="22" rx="7" fill="#18222a"/><ellipse cx="40" cy="19" rx="9" ry="8.5" fill="#d5d8d9" stroke="#282c2d" stroke-width="2"/>
+      <path d="M38 12 Q47 15 46 22 L40 26 Q44 17 38 12" fill="#6a8489"/>
+      <path d="M53 9v20" stroke="#1b2224" stroke-width="4" stroke-linecap="round"/><path d="M22 11v18" stroke="#c3b9a0" stroke-width="2"/>
+      <rect x="69" y="15" width="5" height="9" rx="2" fill="#f8edb8"/><rect class="brake" x="4" y="16" width="5" height="8" rx="2" fill="#ff4545"/>
+      <path class="lights" d="M72 12 L102 1 L102 38 L72 27Z" fill="url(#light${id})"/>
+    </svg>`;
+  }
+  if(type==='truck'){
+    return `<svg viewBox="0 0 174 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}
+      <rect x="21" y="3" width="24" height="11" rx="3" fill="#141c1f"/><rect x="21" y="56" width="24" height="11" rx="3" fill="#141c1f"/>
+      <rect x="77" y="3" width="24" height="11" rx="3" fill="#141c1f"/><rect x="77" y="56" width="24" height="11" rx="3" fill="#141c1f"/>
+      <rect x="135" y="2" width="22" height="12" rx="4" fill="#141c1f"/><rect x="135" y="56" width="22" height="12" rx="4" fill="#141c1f"/>
+      <rect x="4" y="7" width="111" height="56" rx="6" fill="#e3e2d8" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+      <rect x="9" y="11" width="101" height="48" rx="3" fill="url(#body${id})"/>
+      <path d="M15 14H102" stroke="#fff" stroke-opacity=".38" stroke-width="3"/>
+      <rect x="113" y="14" width="10" height="43" rx="3" fill="#1b2826"/>
+      <path d="M124 10h31q14 2 14 16v20q0 14-14 14h-31Z" fill="url(#body${id})" stroke="#e7e1d2" stroke-opacity=".5"/>
+      <rect x="141" y="15" width="17" height="40" rx="6" fill="url(#glass${id})" stroke="#243b42" stroke-width="2"/>
+      <rect x="132" y="12" width="7" height="46" rx="2" fill="#000" opacity=".16"/>
+      <rect class="brake" x="4" y="14" width="6" height="10" rx="2" fill="#ff4946"/><rect class="brake" x="4" y="47" width="6" height="10" rx="2" fill="#ff4946"/>
+      <rect x="165" y="16" width="7" height="11" rx="2" fill="#fff4b7"/><rect x="165" y="44" width="7" height="11" rx="2" fill="#fff4b7"/>
+      <path class="lights" d="M169 12L220 -4L220 72L169 58Z" fill="url(#light${id})"/>
+    </svg>`;
+  }
+  const suv=type==='suv';
+  return `<svg viewBox="0 0 145 68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${defs}
+    <rect x="24" y="3" width="21" height="13" rx="4" fill="#131a1d"/>
+    <rect x="24" y="52" width="21" height="13" rx="4" fill="#131a1d"/>
+    <rect x="105" y="3" width="22" height="13" rx="4" fill="#131a1d"/>
+    <rect x="105" y="52" width="22" height="13" rx="4" fill="#131a1d"/>
+    <path d="M13 ${suv?11:15} Q5 17 6 32V37Q5 52 17 ${suv?58:56} L124 ${suv?58:55} Q138 54 141 43 V25Q139 12 124 ${suv?10:13}Z" fill="url(#body${id})" stroke="#f4e7c5" stroke-opacity=".65" stroke-width="2"/>
+    <path d="M${suv?39:48} 15 H${suv?112:108} Q120 18 122 30V38Q121 53 111 53H${suv?39:49}Q${suv?28:38} 47 ${suv?28:38} 35V27Q${suv?28:38} 17 ${suv?39:48} 15Z" fill="#26383f" stroke="#ecf1e7" stroke-opacity=".65" stroke-width="2"/>
+    <path d="M${suv?44:54} 18H${suv?77:79}V50H${suv?44:54}Q${suv?36:46} 46 ${suv?36:46} 35V30Q${suv?36:46} 22 ${suv?44:54} 18" fill="url(#glass${id})"/>
+    <path d="M${suv?84:86} 18H107Q117 22 117 30V39Q116 47 107 50H${suv?84:86}Z" fill="url(#glass${id})"/>
+    <path d="M${suv?81:82} 15V53" stroke="#14282f" stroke-width="4"/>
+    <path d="M18 17H28M18 51H28" stroke="#fff" stroke-opacity=".42" stroke-width="3"/>
+    <path d="M14 12H122" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
+    <rect class="brake" x="7" y="17" width="7" height="10" rx="2" fill="#ff434d"/>
+    <rect class="brake" x="7" y="41" width="7" height="10" rx="2" fill="#ff434d"/>
+    <rect x="135" y="17" width="7" height="10" rx="2" fill="#fff5c0"/>
+    <rect x="135" y="40" width="7" height="10" rx="2" fill="#fff5c0"/>
+    <path class="lights" d="M140 11L190 -5L190 73L140 57Z" fill="url(#light${id})"/>
+  </svg>`;
+}
+
+function createVehicle(type,lane,x,staticPreview=false){
+  const cfg=TYPES[type];
+  const id=++nextId;
+  const color=pick(PAINTS);
+  const el=document.createElement('div');
+  el.className='vehicle';
+  el.style.width=cfg.length+'px';
+  el.style.height=cfg.height+'px';
+  el.innerHTML=vehicleSvg(type,color,id);
+  vehicleLayer.appendChild(el);
+  const v={id,type,lane,x,length:cfg.length,height:cfg.height,
+    speed:staticPreview?0:110+Math.random()*50,
+    desiredSpeed:staticPreview?0:150+Math.random()*85,
+    counted:false,el,braking:false};
+  cars.push(v);
+  position(v);
+  return v;
+}
+function roadSize(){return {w:road.clientWidth-10,h:road.clientHeight-10}}
+function position(v){
+  const height=road.clientHeight-10;
+  const laneHeight=height/2;
+  const y=(v.lane+.5)*laneHeight-v.height/2;
+  v.el.style.transform=`translate3d(${v.x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+}
+function clearVehicles(){cars.forEach(v=>v.el.remove());cars=[]}
+function makePreview(){
+  clearVehicles();
+  const w=roadSize().w;
+  createVehicle('sedan',0,w*.11,true);
+  createVehicle('truck',1,w*.59,true);
+  createVehicle('moto',1,w*.08,true);
+  displayEnvironment(true);
+}
+
+function chooseVehicleType(){
+  const n=randint(100);
+  if(n<45)return 'sedan';
+  if(n<69)return 'suv';
+  if(n<83)return 'truck';
+  return 'moto';
+}
+function spawnVehicle(){
+  if(cars.length>32)return false;
+  const lanes=Math.random()<.5?[0,1]:[1,0];
+  for(const lane of lanes){
+    const nearest=cars.filter(v=>v.lane===lane).reduce((min,v)=>Math.min(min,v.x),Infinity);
+    if(nearest<34)continue;
+    const type=chooseVehicleType();
+    createVehicle(type,lane,-TYPES[type].length-14);
+    return true;
+  }
+  return false;
+}
+
+function getPhase(t){
+  if(t<3.5)return 'flow';
+  if(t<5.5)return 'dense';
+  if(t<9.5)return 'jam';
+  if(t<11.8)return 'stopgo';
+  return 'recovery';
+}
+function phaseInfo(p){
+  return {
+    idle: ['STRECKE BEREIT','', ''],
+    flow: ['FREIE FAHRT','', ''],
+    dense: ['DICHTER VERKEHR','busy', ''],
+    jam: ['STAU · BREMSEN','jam', ''],
+    stopgo: ['STOP-AND-GO','jam', ''],
+    recovery: ['STAU LÖST SICH','busy', '']
+  }[p];
+}
+function setTrafficPhase(p){
+  if(phase===p)return;
+  phase=p;
+  const [label,dotClass]=phaseInfo(p);
+  $('trafficLabel').textContent=label;
+  $('trafficDot').className='signal '+dotClass;
+  if(p==='jam'||p==='recovery')playTone(p==='jam'?260:490,.11,.022);
+}
+function environmentalOptions(){
+  let weather=$('weatherSelect').value;
+  let daytime=$('timeSelect').value;
+  if(weather==='auto')weather=WEATHER[(round-1+Math.floor(elapsed/4.0))%WEATHER.length];
+  if(daytime==='auto')daytime=(round-1+Math.floor(elapsed/7.5))%2===0?'day':'night';
+  return {weather,daytime};
+}
+function displayEnvironment(force=false){
+  const {weather,daytime}=environmentalOptions();
+  if(!force&&displayWeather===weather&&displayTime===daytime)return;
+  displayWeather=weather;displayTime=daytime;
+  $('scene').classList.toggle('night',daytime==='night');
+  $('scenery').classList.toggle('night',daytime==='night');
+  $('scenery').classList.toggle('rainy',weather==='rain');
+  road.classList.remove('rain','fog','snow');
+  if(weather!=='clear')road.classList.add(weather);
+  $('clockDisplay').textContent=(daytime==='day'?'TAG':'NACHT')+' · '+WEATHER_LABELS[weather];
+  $('weatherInfo').textContent=`Aktuell: ${WEATHER_LABELS[weather].toLowerCase()} bei ${daytime==='day'?'Tageslicht':'Nacht'}. Automatische Einstellungen wechseln während einer Runde.`;
+}
+$('weatherSelect').addEventListener('change',()=>displayEnvironment(true));
+$('timeSelect').addEventListener('change',()=>displayEnvironment(true));
+
+function updateVehicles(dt,t){
+  const width=roadSize().w;
+  const checkpoint=width*.54;
+  const weatherFactor=displayWeather==='snow'?.68:displayWeather==='rain'?.84:displayWeather==='fog'?.79:1;
+  const phaseNow=getPhase(t);
+  setTrafficPhase(phaseNow);
+  const trafficFactor=phaseNow==='dense'?.79:phaseNow==='recovery'?1.1:1;
+  let totalSpeed=0;
+  for(let lane=0;lane<2;lane++){
+    const lineCars=cars.filter(v=>v.lane===lane).sort((a,b)=>b.x-a.x);
+    let lead=null;
+    for(const v of lineCars){
+      const prevFront=v.x+v.length;
+      let target=v.desiredSpeed*trafficFactor*weatherFactor;
+      // Engstelle hinter der Zähllinie: der Verkehr stockt, bevor er sich auflöst.
+      const inBottleNeck=v.x+v.length>=width*.58 && v.x<width*.88;
+      if(inBottleNeck){
+        if(phaseNow==='jam')target=Math.min(target,8+Math.random()*6);
+        if(phaseNow==='stopgo')target=Math.min(target,10+34*(.5+.5*Math.sin(t*7+lane*1.5)));
+      }
+      if(lead){
+        const available=lead.x-(v.x+v.length);
+        const desiredGap=15+Math.min(48,v.speed*.23);
+        if(available<desiredGap+100)target=Math.min(target,Math.max(0,(available-desiredGap)*2.0));
+      }
+      const acceleration=target>v.speed?145:510;
+      v.speed+=clamp(target-v.speed,-acceleration*dt,acceleration*dt);
+      let move=v.speed*dt;
+      if(lead){
+        const free=lead.x-(v.x+v.length)-12;
+        move=Math.max(0,Math.min(move,free));
+        if(move<1&&v.speed>20)v.speed=0;
+      }
+      v.x+=move;
+      v.braking=target+15<v.speed||v.speed<35&&phaseNow==='jam';
+      v.el.classList.toggle('braking',v.braking);
+      if(!v.counted&&prevFront<checkpoint&&v.x+v.length>=checkpoint){
+        v.counted=true;
+        count++;
+        tally[v.type]++;
+        $('counter').textContent=String(count);
+        $('counter').classList.remove('bump');void $('counter').offsetWidth;$('counter').classList.add('bump');
+        $('checkpoint').classList.add('flash');
+        lastCountPulse=runtime;
+        if(count<=14)playTone(640,.055,.014,0,'triangle');
+      }
+      position(v);
+      totalSpeed+=v.speed;
+      lead=v;
+    }
+  }
+  cars=cars.filter(v=>{
+    if(v.x<width+45)return true;
+    v.el.remove();return false;
+  });
+  if(runtime-lastCountPulse>.16)$('checkpoint').classList.remove('flash');
+  // Umrechnung in eine ungefähre km/h-Anzeige (nur visuelle Simulation).
+  $('speedLabel').textContent=cars.length?`Ø GESCHWINDIGKEIT ${Math.round(totalSpeed/Math.max(1,cars.length)*.38)} km/h`:'Ø GESCHWINDIGKEIT —';
+}
+
+function chosenBet(){return Number(document.querySelector('input[name="minimum"]:checked').value)}
+function chosenStake(){return Number($('stake').value)}
+function updatePayout(){
+  const s=chosenStake(),mult=ODDS[chosenBet()];
+  $('potentialPayout').textContent=Number.isSafeInteger(s)&&s>0?format(s*mult)+' CHIPS':'—';
+  for(const button of document.querySelectorAll('[data-quick]'))button.classList.toggle('selected',Number(button.dataset.quick)===s);
+}
+document.querySelectorAll('input[name="minimum"]').forEach(el=>el.addEventListener('change',updatePayout));
+$('stake').addEventListener('input',updatePayout);
+document.querySelectorAll('[data-quick]').forEach(button=>button.addEventListener('click',()=>{
+  $('stake').value=button.dataset.quick;
+  updatePayout();playTone(490,.05,.018);
+}));
+
+function showMessage(title,text,kind=''){
+  const el=$('message');el.className='result-message '+kind;
+  el.replaceChildren();
+  const strong=document.createElement('b'),span=document.createElement('span');
+  strong.textContent=title;span.textContent=text;el.append(strong,span);
+}
+function updateBalance(){
+  $('topBalance').innerHTML=format(balance)+' <small>CHIPS</small>';
+  $('panelBalance').textContent=format(balance)+' CHIPS';
+}
+function lockControls(state){
+  $('startButton').disabled=state;
+  $('startButton').textContent=state?'RUNDE LÄUFT ...':'RUNDE STARTEN';
+  $('stake').disabled=state;
+  document.querySelectorAll('input[name="minimum"],[data-quick]').forEach(el=>el.disabled=state);
+  $('resetBalance').disabled=state;
+  $('gameLight').textContent=state?'LIVE':'BEREIT';
+  $('gameLight').classList.toggle('running',state);
+}
+
+function save(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({balance,history,round,stats}))}catch(e){}
+}
+function restore(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(!raw||typeof raw!=='object')return;
+    if(Number.isSafeInteger(raw.balance)&&raw.balance>=0&&raw.balance<=100000000)balance=raw.balance;
+    if(Array.isArray(raw.history))history=raw.history.filter(h=>h&&typeof h==='object'&&Number.isSafeInteger(h.count)&&Number.isSafeInteger(h.stake)&&typeof h.won==='boolean').slice(0,8);
+    if(Number.isSafeInteger(raw.round)&&raw.round>=1&&raw.round<=1000000)round=raw.round;
+    if(raw.stats && typeof raw.stats==='object' && ['played','wins','best','net'].every(k=>Number.isSafeInteger(raw.stats[k])))stats=raw.stats;
+  }catch(e){}
+}
+function updateHistory(){
+  $('statRounds').textContent=String(stats.played);
+  $('statWins').textContent=String(stats.wins);
+  $('statRate').textContent=stats.played?Math.round(stats.wins/stats.played*100)+'%':'0%';
+  $('statBest').textContent=String(stats.best);
+  const profit=stats.net;
+  $('statProfit').textContent=(profit>0?'+':'')+format(profit);
+  $('statProfit').className=profit>0?'positive':profit<0?'negative':'';
+  $('historyList').replaceChildren();
+  if(!history.length){
+    const div=document.createElement('div');div.className='history-empty';div.textContent='Noch keine Runden gespielt.';$('historyList').append(div);return;
+  }
+  for(const h of history){
+    const item=document.createElement('div');item.className='history-item';
+    const stamp=document.createElement('span');stamp.className='stamp';stamp.textContent='RUNDE '+String(h.round).padStart(2,'0');
+    const details=document.createElement('div');details.className='details';
+    details.textContent=`${h.count} Fahrzeuge · Ziel mindestens ${h.bet} · Einsatz ${format(h.stake)} Chips`;
+    const outcome=document.createElement('div');outcome.className='outcome '+(h.won?'win':'lose');outcome.textContent=(h.net>0?'+':'')+format(h.net)+' Chips';
+    item.append(stamp,details,outcome);$('historyList').append(item);
+  }
+}
+let currentBet=5,currentStake=37;
+function startRound(){
+  if(active)return;
+  const stake=chosenStake();
+  if(!Number.isSafeInteger(stake)||stake<1){showMessage('Ungültiger Einsatz','Bitte eine positive ganze Zahl Chips eingeben.','error');return;}
+  if(stake>balance){showMessage('Nicht genug Spielgeld',`Du hast noch ${format(balance)} Chips. Reduziere den Einsatz oder setze dein Guthaben zurück.`,'error');return;}
+  currentStake=stake;currentBet=chosenBet();
+  balance-=stake;updateBalance();save();
+  elapsed=0;runtime=0;lastFrame=0;sinceSpawn=0;nextSpawn=.42;count=0;lastSecond=ROUND_SECONDS;
+  tally={sedan:0,suv:0,truck:0,moto:0};
+  $('counter').textContent='0';$('timer').textContent=ROUND_SECONDS+'s';
+  $('roundNumber').textContent=String(round).padStart(2,'0');
+  clearVehicles();
+  demo=false;active=true;lockControls(true);
+  phase='idle';setTrafficPhase('flow');displayEnvironment(true);
+  const width=roadSize().w;
+  // Fahrzeuge beginnen sichtbar links der Zähllinie. Neue Fahrzeuge erscheinen während der Fahrt.
+  createVehicle('sedan',0,Math.max(8,width*.09));
+  createVehicle('suv',1,Math.max(4,width*.04));
+  createVehicle('moto',0,-82);
+  showMessage('Wette angenommen',`${format(currentStake)} Chips eingesetzt · Ziel: mindestens ${currentBet} Fahrzeuge.`);
+  playTone(400,.085,.03);playTone(600,.11,.028,.09);
+  frameId=requestAnimationFrame(tick);
+}
+function completeRound(){
+  active=false;
+  const won=count>=currentBet;
+  const payout=won?Math.round(currentStake*ODDS[currentBet]):0;
+  const net=payout-currentStake;
+  balance+=payout;
+  stats.played++;stats.wins+=won?1:0;stats.best=Math.max(stats.best,count);stats.net+=net;
+  history.unshift({round,bet:currentBet,stake:currentStake,count,won,net,payout,tally:{...tally}});
+  history=history.slice(0,8);
+  if(won){
+    showMessage('GEWONNEN · +'+format(net)+' CHIPS',`${count} Fahrzeuge überquerten die Linie. Auszahlung: ${format(payout)} Chips.`,'win');
+    winSound();
+  }else{
+    showMessage('RUNDE VERLOREN · −'+format(currentStake)+' CHIPS',`${count} Fahrzeuge gezählt, mindestens ${currentBet} benötigt.`,'lose');
+    loseSound();
+  }
+  round++;updateBalance();updateHistory();save();lockControls(false);
+  $('gameLight').textContent='RUNDE BEENDET';$('timer').textContent='0s';
+  setTrafficPhase('idle');
+  $('trafficLabel').textContent='RUNDE BEENDET';
+  if(balance===0)showMessage('KEIN SPIELGELD MEHR','Setze dein Guthaben zurück, um erneut zu spielen.','lose');
+}
+function tick(timestamp){
+  if(!active)return;
+  if(!lastFrame)lastFrame=timestamp;
+  const dt=clamp((timestamp-lastFrame)/1000,0,.05);
+  lastFrame=timestamp;
+  runtime+=dt;
+  elapsed=Math.min(ROUND_SECONDS,elapsed+dt);
+  const sec=Math.max(0,Math.ceil(ROUND_SECONDS-elapsed));
+  if(sec!==lastSecond){$('timer').textContent=sec+'s';lastSecond=sec;}
+  displayEnvironment();
+  const p=getPhase(elapsed);
+  sinceSpawn+=dt;
+  if(sinceSpawn>=nextSpawn){
+    if(spawnVehicle()){
+      sinceSpawn=0;
+      const base=p==='flow'?1.05:p==='dense'?.62:p==='jam'?.58:p==='stopgo'?.7:.78;
+      nextSpawn=base*(.7+Math.random()*.6);
+    }else sinceSpawn=Math.max(0,nextSpawn-.20);
+  }
+  updateVehicles(dt,elapsed);
+  if(elapsed>=ROUND_SECONDS-.0001){completeRound();return;}
+  frameId=requestAnimationFrame(tick);
+}
+$('startButton').addEventListener('click',startRound);
+$('resetBalance').addEventListener('click',()=>{
+  if(active)return;
+  balance=START_BALANCE;history=[];stats={played:0,wins:0,best:0,net:0};round=1;
+  elapsed=0;count=0;runtime=0;phase='idle';
+  $('counter').textContent='0';$('timer').textContent='15s';$('roundNumber').textContent='01';
+  $('trafficLabel').textContent='STRECKE BEREIT';$('trafficDot').className='signal';
+  $('speedLabel').textContent='Ø GESCHWINDIGKEIT —';
+  showMessage('Spielgeld zurückgesetzt','Du startest wieder mit 1\'000 virtuellen Chips.');
+  updateBalance();updateHistory();save();makePreview();playTone(510,.08,.025);
+});
+window.addEventListener('resize',()=>{if(!active)cars.forEach(position)});
+restore();updateBalance();updatePayout();updateHistory();
+$('roundNumber').textContent=String(round).padStart(2,'0');
+makePreview();
+
+</script>
+</body>
+</html>
