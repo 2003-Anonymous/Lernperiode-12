@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Casino Royal</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="home.css?v=3">
-    <script src="home.js?v=3" defer></script>
+    <link rel="stylesheet" href="home.css?v=4">
+    <script src="home.js?v=4" defer></script>
     <script src="age-check.js" defer></script>
 </head>
 <body>
@@ -143,6 +143,34 @@
                             <h3>Rubbellose</h3>
                             <p>Kauf ein Los, rubble es frei und finde heraus, ob du gewonnen hast.</p>
                             <button class="btn btn-primary" type="button" onclick="selectGame('Rubbellos')">
+                                Spiel auswählen
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" id="mines">
+                        <div class="game-media game-placeholder">
+                            <span>Mines</span>
+                            <span class="game-tag">Risikospiel</span>
+                        </div>
+                        <div class="game-body">
+                            <h3>Mines</h3>
+                            <p>Finde Diamanten und weiche den Bomben aus. Steig aus, bevor es knallt!</p>
+                            <button class="btn btn-primary" type="button" onclick="selectGame('Mines')">
+                                Spiel auswählen
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="game-card" id="traffic">
+                        <div class="game-media game-placeholder">
+                            <span>Traffic Count</span>
+                            <span class="game-tag">Wettspiel</span>
+                        </div>
+                        <div class="game-body">
+                            <h3>Traffic Count</h3>
+                            <p>Sag voraus, wie viele Autos über die goldene Linie fahren.</p>
+                            <button class="btn btn-primary" type="button" onclick="selectGame('Traffic')">
                                 Spiel auswählen
                             </button>
                         </div>

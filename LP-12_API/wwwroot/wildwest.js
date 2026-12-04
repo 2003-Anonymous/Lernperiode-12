@@ -1,21 +1,100 @@
-
 "use strict";
 
+
+// Guthaben kommt aus der API (assets/balance.js).
+// Jede Änderung wird als Differenz an POST /Account/me/balance geschickt.
+let apiBalance = 0;
+let apiSynced = null;
+
+function pushBalance(value) {
+    apiBalance = Math.round(value * 100) / 100;
+    if (apiSynced === null) {
+        return;
+    }
+    const delta = Math.round((apiBalance - apiSynced) * 100) / 100;
+    if (delta === 0) {
+        return;
+    }
+    apiSynced = apiBalance;
+    changeBalance(delta).then(serverBalance => {
+        if (serverBalance === null) {
+            reloadServerBalance();
+        }
+    });
+}
+
+async function reloadServerBalance() {
+    const serverBalance = await loadServerBalance();
+    if (serverBalance === null) {
+        return;
+    }
+    apiBalance = serverBalance;
+    apiSynced = serverBalance;
+    refreshBalanceView();
+}
+
 const SYMBOLS = [
-    { file: "Bomb.jpg", name: "Dynamit", multiplier: 3 },
-    { file: "Cartoon reward.jpg", name: "Goldsack", multiplier: 5 },
-    { file: "Cowboy.jpg", name: "Cowboy", multiplier: 8 },
-    { file: "Gold_horsehoe.jpg", name: "Hufeisen", multiplier: 4 },
-    { file: "Revolver.jpg", name: "Revolver", multiplier: 6 },
-    { file: "Sheriff.jpg", name: "Sheriffstern", multiplier: 10 }
+    { file: "Bomb.jpg", name: "Dynamit" },
+    { file: "Cartoon reward.jpg", name: "Goldsack" },
+    { file: "Cowboy.jpg", name: "Cowboy" },
+    { file: "Gold_horsehoe.jpg", name: "Hufeisen" },
+    { file: "Revolver.jpg", name: "Revolver" },
+    { file: "Sheriff.jpg", name: "Sheriffstern" }
 ];
 
+const STORAGE_KEY = "casinoRoyalBalance";
+const JACKPOT = 100000;
+const BETS = [10, 25, 50, 100];
+
+const OUTCOMES = [
+    {
+        name: "Verlust",
+        probability: 40,
+        multiplier: 0,
+        matching: 0
+    },
+    {
+        name: "Kleiner Gewinn",
+        probability: 34,
+        multiplier: 2,
+        matching: 3,
+        symbol: 0
+    },
+    {
+        name: "Mittlerer Gewinn",
+        probability: 20,
+        multiplier: 5,
+        matching: 3,
+        symbol: 1
+    },
+    {
+        name: "Grosser Gewinn",
+        probability: 5,
+        multiplier: 15,
+        matching: 4,
+        symbol: 2
+    },
+    {
+        name: "Mega-Gewinn",
+        probability: 0.99,
+        multiplier: 50,
+        matching: 5,
+        symbol: 4
+    },
+    {
+        name: "Jackpot",
+        probability: 0.01,
+        multiplier: 0,
+        matching: 5,
+        symbol: 5,
+        jackpot: true
+    }
+];
 
 const spinSound = new Audio("sounds/slotmachine.mp3");
+
 spinSound.volume = 0.6;
 spinSound.loop = true;
-
-const BETS = [10, 25, 50, 100];
 
 const tracks = Array.from(
     { length: 5 },
@@ -41,50 +120,50 @@ const processedImages = new Map();
 let betIndex = 0;
 let spinning = false;
 let autoSpin = false;
+let autoTimer = null;
+let autoRounds = 0;
 let ready = false;
-let balance = 0;
+let balance = loadBalance();
 
-// Guthaben aus der API: Jede Änderung von balance wird als Differenz
-// an POST /Account/me/balance geschickt (siehe assets/balance.js).
-let syncedBalance = null;
+function roundMoney(value) {
+    return Math.round(value * 100) / 100;
+}
 
-function syncBalance() {
-    if (syncedBalance === null) {
-        return;
-    }
-    const delta = Math.round((balance - syncedBalance) * 100) / 100;
-    if (delta === 0) {
-        return;
-    }
-    syncedBalance = balance;
-    changeBalance(delta).then(serverBalance => {
-        if (serverBalance === null) {
-            return reloadBalance();
-        }
-        return undefined;
+function formatMoney(value) {
+    return value.toLocaleString("de-CH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     });
 }
 
-async function reloadBalance() {
-    const serverBalance = await loadServerBalance();
-    if (serverBalance === null) {
-        return;
-    }
-    balance = serverBalance;
-    syncedBalance = serverBalance;
-    balanceEl.textContent = balance.toLocaleString("de-CH");
-    updateControls();
+function loadBalance() {
+    return apiBalance;
 }
 
 function saveBalance() {
-    syncBalance();
+    balance = roundMoney(balance);
+    pushBalance(balance);
+    balanceEl.textContent = formatMoney(balance);
+}
 
-    balanceEl.textContent = balance.toLocaleString("de-CH");
+function syncBalance() {
+    balance = loadBalance();
+    balanceEl.textContent = formatMoney(balance);
 }
 
 function randomSymbol() {
     return SYMBOLS[
         Math.floor(Math.random() * SYMBOLS.length)
+    ];
+}
+
+function differentSymbol(symbol) {
+    const available = SYMBOLS.filter(
+        item => item.file !== symbol.file
+    );
+
+    return available[
+        Math.floor(Math.random() * available.length)
     ];
 }
 
@@ -187,7 +266,10 @@ async function prepareImages() {
                         removeWhiteBackground(img)
                     );
                 } catch {
-                    processedImages.set(symbol.file, img.src);
+                    processedImages.set(
+                        symbol.file,
+                        img.src
+                    );
                 }
 
                 resolve();
@@ -202,13 +284,15 @@ async function prepareImages() {
                 resolve();
             };
 
-            img.src = `images/${encodeURIComponent(symbol.file)}`;
+            img.src =
+                `images/${encodeURIComponent(symbol.file)}`;
         }))
     );
 }
 
 function symbolNode(symbol) {
     const cell = document.createElement("div");
+
     cell.className = "symbol";
 
     const img = document.createElement("img");
@@ -228,7 +312,9 @@ function showColumn(track, column) {
     track.classList.remove("rolling");
     track.style.transform = "";
 
-    track.replaceChildren(...column.map(symbolNode));
+    track.replaceChildren(
+        ...column.map(symbolNode)
+    );
 }
 
 function animateColumn(track) {
@@ -249,7 +335,9 @@ function animateColumn(track) {
 }
 
 function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise(
+        resolve => setTimeout(resolve, ms)
+    );
 }
 
 function currentBet() {
@@ -260,14 +348,17 @@ function updateControls() {
     betEl.textContent = `${currentBet()} CHF`;
 
     minusButton.disabled =
-        spinning || !ready || betIndex === 0;
+        spinning || autoSpin || !ready || betIndex === 0;
 
     plusButton.disabled =
-        spinning || !ready || betIndex === BETS.length - 1;
+        spinning || autoSpin || !ready ||
+        betIndex === BETS.length - 1;
 
-    maxButton.disabled = spinning || !ready;
+    maxButton.disabled =
+        spinning || autoSpin || !ready;
 
-    spinButton.disabled = spinning || !ready || autoSpin;
+    spinButton.disabled =
+        spinning || !ready || autoSpin;
 
     autoButton.disabled = !ready;
 
@@ -294,71 +385,23 @@ function setBet(index) {
     updateControls();
 }
 
-function calculateWin(columns, stake) {
-    const first = columns[0][1];
+function chooseOutcome() {
+    const random = Math.random() * 100;
 
-    let matching = 1;
+    let cumulative = 0;
 
-    for (let col = 1; col < 5; col++) {
-        if (columns[col][1].file !== first.file) {
-            break;
+    for (const outcome of OUTCOMES) {
+        cumulative += outcome.probability;
+
+        if (random < cumulative) {
+            return outcome;
         }
-
-        matching++;
     }
 
-    if (matching < 3) {
-        return {
-            payout: 0,
-            matching: 0,
-            name: ""
-        };
-    }
-
-    const lengthFactor =
-        matching === 3 ? 1 :
-        matching === 4 ? 2 : 5;
-
-    return {
-        payout: stake * first.multiplier * lengthFactor,
-        matching,
-        name: first.name
-    };
+    return OUTCOMES[OUTCOMES.length - 1];
 }
 
-async function spin() {
-    if (spinning || !ready) {
-        return;
-    }
-
-    const stake = currentBet();
-
-    if (balance < stake) {
-        autoSpin = false;
-
-        messageEl.textContent =
-            "Nicht genügend Spielgeld für diesen Einsatz.";
-
-        updateControls();
-        return;
-    }
-
-    spinning = true;
-
-    spinSound.pause();
-    spinSound.currentTime = 0;
-    spinSound.play().catch(() => {});
-
-    frame.classList.remove("winner");
-
-    balance -= stake;
-    saveBalance();
-
-    updateControls();
-
-    messageEl.textContent = "Die Walzen drehen sich ...";
-    winEl.textContent = "0 CHF";
-
+function generateColumns(outcome) {
     const columns = Array.from(
         { length: 5 },
         () => Array.from(
@@ -367,48 +410,165 @@ async function spin() {
         )
     );
 
+    if (outcome.matching === 0) {
+        const first = columns[0][1];
+
+        if (
+            columns[1][1].file === first.file &&
+            columns[2][1].file === first.file
+        ) {
+            columns[2][1] = differentSymbol(first);
+        }
+
+        return columns;
+    }
+
+    const winningSymbol = SYMBOLS[outcome.symbol];
+
+    for (let i = 0; i < outcome.matching; i++) {
+        columns[i][1] = winningSymbol;
+    }
+
+    if (outcome.matching < 5) {
+        columns[outcome.matching][1] =
+            differentSymbol(winningSymbol);
+    }
+
+    return columns;
+}
+
+function calculateWin(outcome, stake) {
+    if (outcome.jackpot) {
+        return JACKPOT;
+    }
+
+    return roundMoney(
+        stake * outcome.multiplier
+    );
+}
+
+function stopAutoSpin() {
+    autoSpin = false;
+    autoRounds = 0;
+
+    clearTimeout(autoTimer);
+
+    autoTimer = null;
+
+    updateControls();
+}
+
+async function spin() {
+    if (spinning || !ready) {
+        return;
+    }
+
+    syncBalance();
+
+    const stake = currentBet();
+
+    if (balance < stake) {
+        stopAutoSpin();
+
+        messageEl.textContent =
+            "Nicht genügend Spielgeld für diesen Einsatz.";
+
+        return;
+    }
+
+    spinning = true;
+
+    if (autoSpin) {
+        autoRounds--;
+    }
+
+    spinSound.pause();
+    spinSound.currentTime = 0;
+
+    spinSound.play().catch(() => {});
+
+    frame.classList.remove("winner");
+
+    balance = roundMoney(balance - stake);
+
+    saveBalance();
+    updateControls();
+
+    messageEl.textContent =
+        "Die Walzen drehen sich ...";
+
+    winEl.textContent = "0 CHF";
+
+    const outcome = chooseOutcome();
+
+    const columns = generateColumns(outcome);
+
     tracks.forEach(animateColumn);
 
     try {
         for (let i = 0; i < tracks.length; i++) {
             await wait(i === 0 ? 1100 : 450);
 
-            showColumn(tracks[i], columns[i]);
+            showColumn(
+                tracks[i],
+                columns[i]
+            );
         }
 
-        const win = calculateWin(columns, stake);
+        const payout = calculateWin(
+            outcome,
+            stake
+        );
 
-        if (win.payout > 0) {
-            balance += win.payout;
+        if (payout > 0) {
+            balance = roundMoney(
+                loadBalance() + payout
+            );
 
             saveBalance();
 
             winEl.textContent =
-                `${win.payout.toLocaleString("de-CH")} CHF`;
+                `${formatMoney(payout)} CHF`;
 
-            messageEl.textContent =
-                `★ ${win.matching}× ${win.name}! ` +
-                `${win.payout.toLocaleString("de-CH")} CHF gewonnen! ★`;
+            if (outcome.jackpot) {
+                messageEl.textContent =
+                    `JACKPOT: ${formatMoney(JACKPOT)} CHF Spielgeld!`;
+
+                stopAutoSpin();
+
+            } else {
+                messageEl.textContent =
+                    `${outcome.name}: ` +
+                    `${formatMoney(payout)} CHF Auszahlung.`;
+            }
 
             frame.classList.add("winner");
+
         } else {
             messageEl.textContent =
-                "Kein Gewinn – nächster Goldrausch?";
+                `Kein Gewinn. Einsatz verloren: ${formatMoney(stake)} CHF.`;
         }
+
     } finally {
         spinSound.pause();
         spinSound.currentTime = 0;
 
         spinning = false;
+
         updateControls();
     }
 
-    if (autoSpin) {
-        await wait(750);
+    if (autoSpin && autoRounds > 0) {
+        autoTimer = setTimeout(() => {
+            autoTimer = null;
 
-        if (autoSpin && !spinning) {
-            spin();
-        }
+            if (autoSpin && !spinning) {
+                spin();
+            }
+        }, 750);
+
+    } else if (autoSpin) {
+        stopAutoSpin();
     }
 }
 
@@ -427,13 +587,88 @@ maxButton.addEventListener("click", () => {
 spinButton.addEventListener("click", spin);
 
 autoButton.addEventListener("click", () => {
-    autoSpin = !autoSpin;
+    if (autoSpin) {
+        stopAutoSpin();
+        return;
+    }
+
+    autoSpin = true;
+    autoRounds = 10;
 
     updateControls();
 
-    if (autoSpin && !spinning) {
+    if (!spinning) {
         spin();
     }
+});
+
+function createPaytable() {
+    payoutRows.innerHTML = "";
+
+    OUTCOMES.forEach(outcome => {
+        const row = document.createElement("div");
+
+        if (outcome.jackpot) {
+            row.classList.add("jackpot-row");
+        }
+
+        if (outcome.matching > 0) {
+            const symbol = SYMBOLS[outcome.symbol];
+
+            const img = document.createElement("img");
+
+            img.src = processedImages.get(symbol.file)
+                || `images/${encodeURIComponent(symbol.file)}`;
+
+            img.alt = symbol.name;
+
+            row.appendChild(img);
+        }
+
+        const label = document.createElement("span");
+
+        const probability =
+            outcome.probability.toLocaleString("de-CH");
+
+        let description;
+
+        if (outcome.jackpot) {
+            description =
+                `5 Sheriffsterne: ${formatMoney(JACKPOT)} CHF`;
+
+        } else if (outcome.matching > 0) {
+            description =
+                `${outcome.matching}× ` +
+                `${SYMBOLS[outcome.symbol].name}: ` +
+                `${outcome.multiplier}× Einsatz`;
+
+        } else {
+            description = "Keine Auszahlung";
+        }
+
+        label.textContent =
+            `${outcome.name} | ${probability} % | ${description}`;
+
+        row.appendChild(label);
+
+        payoutRows.appendChild(row);
+    });
+}
+
+window.addEventListener("pageshow", syncBalance);
+
+window.addEventListener("storage", event => {
+    if (
+        event.key === STORAGE_KEY ||
+        event.key === null
+    ) {
+        syncBalance();
+    }
+});
+
+window.addEventListener("pagehide", () => {
+    stopAutoSpin();
+    spinSound.pause();
 });
 
 async function initializeGame() {
@@ -442,35 +677,34 @@ async function initializeGame() {
 
     await prepareImages();
 
-    SYMBOLS.forEach(symbol => {
-        const row = document.createElement("div");
-        const img = document.createElement("img");
+    createPaytable();
 
-        img.src = processedImages.get(symbol.file)
-            || `images/${encodeURIComponent(symbol.file)}`;
-
-        img.alt = symbol.name;
-
-        const label = document.createElement("span");
-
-        label.textContent =
-            `${symbol.name}: 3× = Einsatz × ${symbol.multiplier}`;
-
-        row.append(img, label);
-        payoutRows.appendChild(row);
-    });
+    document.querySelector(".paytable p").textContent =
+        "Es zählt die mittlere Reihe. " +
+        "Gewinnwahrscheinlichkeit: 60 %. " +
+        "Die Ergebnisse werden zufällig anhand " +
+        "der Gewinntabelle bestimmt.";
 
     tracks.forEach(track => {
         showColumn(
             track,
-            Array.from({ length: 3 }, randomSymbol)
+            Array.from(
+                { length: 3 },
+                randomSymbol
+            )
         );
     });
 
-    await reloadBalance();
-
     ready = true;
+
     updateControls();
 }
 
 initializeGame();
+
+function refreshBalanceView() {
+    syncBalance();
+    updateControls();
+}
+
+reloadServerBalance();

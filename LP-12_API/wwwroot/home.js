@@ -41,6 +41,14 @@ function selectGame(gameName) {
         location.href = 'pharaoh.html';
         return;
     }
+    if (gameName === 'Mines') {
+        location.href = 'mines.html';
+        return;
+    }
+    if (gameName === 'Traffic') {
+        location.href = 'traffic.html';
+        return;
+    }
     if (gameName === 'Rubbellos') {
         location.href = 'rubbellos.html';
         return;

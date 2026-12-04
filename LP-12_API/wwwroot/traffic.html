@@ -72,12 +72,13 @@ button,input{font:inherit}button{cursor:pointer}button:disabled,input:disabled{o
 <body>
 <div class="app">
 <header class="header">
+  <a href="home.html" style="color:inherit;text-decoration:none;font-size:13px;letter-spacing:.08em;opacity:.85">← HOMEPAGE</a>
   <div class="brand"><div class="brand-seal" aria-hidden="true">CR</div>
     <div><div class="brand-text">Casino Royal</div><div class="brand-desc">THE PRIVATE GAMING CLUB</div></div>
   </div>
   <div class="topright">
     <button class="pill" id="soundBtn" aria-pressed="true" title="Ton ein- oder ausschalten">SOUND AN</button>
-    <div class="account"><span>DEIN GUTHABEN</span><strong id="wallet">1'000 <small>CHIPS</small></strong></div>
+    <div class="account"><span>DEIN GUTHABEN</span><strong id="wallet">… <small>CHF</small></strong></div>
   </div>
 </header>
 <div class="hero">
@@ -155,8 +156,9 @@ button,input{font:inherit}button{cursor:pointer}button:disabled,input:disabled{o
   <div><div class="history-head">LETZTE RUNDEN</div><div class="history-sub">Ergebnis / Mindestanzahl · Grün = gewonnen</div></div>
   <div id="history" class="history"><span class="empty">Noch keine Runden gespielt</span></div>
 </section>
-<footer class="footer"><span>CASINO ROYAL · TRAFFIC COUNT · NIGHT CITY EDITION</span><span>Eine lokale HTML-Spielsimulation ohne Echtgeld&nbsp; · &nbsp; <button type="button" id="resetBtn">Spiel zurücksetzen</button></span></footer>
+<footer class="footer"><span>CASINO ROYAL · TRAFFIC COUNT · NIGHT CITY EDITION</span><span>Eine lokale HTML-Spielsimulation ohne Echtgeld&nbsp; · &nbsp; <button type="button" id="resetBtn">Verlauf zurücksetzen</button></span></footer>
 </div>
+<script src="assets/balance.js?v=2"></script>
 <script>
 "use strict";
 
@@ -182,7 +184,7 @@ const bodyTypes=[
   {type:"hatch",body:"M18 79 Q17 68 44 65 L107 61 L127 30 Q136 20 154 20 L220 20 Q242 21 256 44 L280 67 L311 73 Q328 78 328 92 L326 104 Q320 117 305 117 L34 117 Q16 115 16 101 Z",front:"M132 57 L148 29 L169 29 L169 57 Z",rear:"M177 29 L218 29 Q233 32 250 57 L177 57 Z",fender:"M113 115 Q87 77 64 115 M289 115 Q264 76 241 115",wheels:[88,265],roof:20},
   {type:"van",body:"M18 80 Q18 67 45 67 L91 62 L109 28 Q117 16 135 16 L262 16 Q281 17 293 48 L314 66 Q328 76 328 91 L325 108 Q321 120 303 120 L32 120 Q18 116 17 102 Z",front:"M113 59 L133 27 L161 27 L161 59 Z",rear:"M171 27 L249 27 Q271 31 286 60 L171 60 Z",fender:"M112 117 Q85 72 64 117 M290 117 Q265 72 241 117",wheels:[87,264],roof:16}
 ];
-const state={wallet:1000,target:5,stake:25,round:1,active:false,time:0,count:0,lastTime:null,
+const state={wallet:0,target:5,stake:25,round:1,active:false,time:0,count:0,lastTime:null,
   cars:[],schedule:[],spawnIndex:0,history:[],modelId:0,soundOn:true,audio:null,raf:null,preview:true};
 const game=$('scene');
 const carsLayer=$('carsLayer');
@@ -285,8 +287,14 @@ function soundStart(){sound(180,.25,.039,'sawtooth',0,330);sound(415,.12,.024,'s
 function soundPass(){sound(155,.19,.022,'sawtooth',0,85);sound(800,.09,.028,'triangle',.07,490)}
 function soundFinish(won){if(won){[523,659,784,1047,1175].forEach((note,i)=>sound(note,.32,.045,'sine',i*.115));}else{sound(310,.25,.035,'sine');sound(235,.37,.025,'triangle',.16)}}
 
+// Guthaben aus der API (assets/balance.js): Änderungen als Differenz speichern
+let syncedWallet=null;
+function syncWallet(){if(syncedWallet===null)return;const delta=Math.round((state.wallet-syncedWallet)*100)/100;if(delta===0)return;syncedWallet=state.wallet;changeBalance(delta).then(b=>{if(b===null)reloadWallet()})}
+async function reloadWallet(){const b=await loadServerBalance();if(b===null)return;state.wallet=b;syncedWallet=b;updateDisplay();$('startBtn').disabled=state.wallet<=0}
+
 function updateDisplay(){
-  $('wallet').innerHTML=fmt(state.wallet)+' <small>CHIPS</small>';
+  syncWallet();
+  $('wallet').innerHTML=fmt(state.wallet)+' <small>CHF</small>';
   $('carsCount').textContent=state.count;
   $('roundNumber').textContent=String(state.round).padStart(2,'0');
   $('remaining').textContent=Math.max(0,Math.ceil(ROUND_SECONDS-state.time));
@@ -478,7 +486,7 @@ function startRound(){
 $('startBtn').addEventListener('click',startRound);
 $('resetBtn').addEventListener('click',()=>{
   if(state.active)return;
-  state.wallet=1000;state.round=1;state.count=0;state.time=0;
+  state.round=1;state.count=0;state.time=0;
   state.history=[];state.target=5;state.stake=25;$('stake').value='25';
   $('carsCountMetric').classList.remove('metric-done');
   renderPreview();updateDisplay();renderHistory();
@@ -501,7 +509,7 @@ window.addEventListener('resize',()=>{
   }
 });
 
-renderPreview();updateDisplay();renderHistory();
+renderPreview();updateDisplay();renderHistory();reloadWallet();
 
 </script>
 </body>

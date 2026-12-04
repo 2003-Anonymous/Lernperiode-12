@@ -5,21 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wild West Slots | Casino Royal</title>
-    <link rel="stylesheet" href="wildwest.css">
+    <link rel="stylesheet" href="wildwest.css?v=4">
     <script src="assets/balance.js?v=2" defer></script>
-    <script src="wildwest.js?v=3" defer></script>
+    <script src="wildwest.js?v=4" defer></script>
 </head>
 <body>
     <div class="scene">
         <header class="topbar">
             <a class="back" href="home.html">← Zur Homepage</a>
+
             <span class="brand">
                 ◇ CASINO ROYAL
                 <small>GOLD RUSH EDITION</small>
             </span>
+
             <div class="balance">
                 SPIELGELD
-                <strong><span id="balance">…</span> CHF</strong>
+                <strong><span id="balance">1000</span> CHF</strong>
             </div>
         </header>
 
@@ -28,26 +30,45 @@
                 <div class="title-area">
                     <div class="edition">✦ THE LEGEND OF THE WEST ✦</div>
                     <h1>WILD WEST <span>SLOTS</span></h1>
-                    <p>Fünf Walzen. Eine Gewinnlinie. Dein nächster Goldrausch.</p>
+                    <p>Fünf Walzen. Eine Gewinnlinie.</p>
                 </div>
-                <img class="cowboy-art" src="images/Cowboy.jpg" alt="Cowboy">
+
+                <img class="cowboy-art"
+                     src="images/Cowboy.jpg"
+                     alt="Cowboy">
             </div>
 
             <div class="jackpot-board">
                 <span>✦ GOLD RUSH JACKPOT ✦</span>
-                <strong>5'000 CHF</strong>
-                <small>Höchstmögliche Auszahlung bei 100 CHF Einsatz</small>
+                <strong>100'000 CHF</strong>
+                <small>Fixer Spielgeld-Jackpot · 0,01 % Wahrscheinlichkeit</small>
             </div>
 
             <div class="machine-frame">
                 <div class="reels">
-                    <div class="reel"><div class="reel-track" id="reel0"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel1"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel2"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel3"></div></div>
-                    <div class="reel"><div class="reel-track" id="reel4"></div></div>
+                    <div class="reel">
+                        <div class="reel-track" id="reel0"></div>
+                    </div>
+
+                    <div class="reel">
+                        <div class="reel-track" id="reel1"></div>
+                    </div>
+
+                    <div class="reel">
+                        <div class="reel-track" id="reel2"></div>
+                    </div>
+
+                    <div class="reel">
+                        <div class="reel-track" id="reel3"></div>
+                    </div>
+
+                    <div class="reel">
+                        <div class="reel-track" id="reel4"></div>
+                    </div>
+
                     <div class="payline"></div>
                 </div>
+
                 <div class="machine-foot">
                     ★ ★ ★ &nbsp; WILD WEST GOLD RUSH &nbsp; ★ ★ ★
                 </div>
@@ -55,10 +76,14 @@
 
             <div class="result-panel">
                 <div>
-                    <small>LETZTER GEWINN</small>
+                    <small>LETZTE AUSZAHLUNG</small>
                     <strong id="lastWin">0 CHF</strong>
                 </div>
-                <p id="message">Wähle deinen Einsatz und starte den Goldrausch!</p>
+
+                <p id="message">
+                    Wähle deinen Einsatz und starte die Runde.
+                </p>
+
                 <div>
                     <small>GEWINNLINIE</small>
                     <strong>MITTLERE REIHE</strong>
@@ -68,6 +93,7 @@
             <div class="controls">
                 <div class="bet-control">
                     <span>EINSATZ</span>
+
                     <div class="bet-buttons">
                         <button id="betMinus" type="button">−</button>
                         <strong id="betValue">10 CHF</strong>
@@ -75,33 +101,45 @@
                     </div>
                 </div>
 
-                <button id="maxBet" class="secondary-button" type="button">
+                <button id="maxBet"
+                        class="secondary-button"
+                        type="button">
                     MAX BET
                 </button>
 
-                <button id="spinButton" class="spin-button" type="button">
+                <button id="spinButton"
+                        class="spin-button"
+                        type="button">
                     ↻ SPIN
                 </button>
 
-                <button id="autoButton" class="secondary-button" type="button">
+                <button id="autoButton"
+                        class="secondary-button"
+                        type="button">
                     AUTO SPIN: AUS
                 </button>
             </div>
 
             <p class="notice">
-                Nur virtuelles Spielgeld · Keine Echtgeld-Gewinne
+                Schulprojekt · Virtuelles Spielgeld · Keine Echtgeld-Gewinne
             </p>
 
             <details class="paytable">
-                <summary>Gewinntabelle anzeigen</summary>
+                <summary>Gewinntabelle und Wahrscheinlichkeiten</summary>
+
                 <p>
                     Es zählt nur die mittlere Reihe.
-                    Mindestens drei gleiche Symbole von links nach rechts gewinnen.
+                    Die Gewinnwahrscheinlichkeit beträgt 55 %.
+                    Das Ergebnis wird anhand der folgenden
+                    Wahrscheinlichkeiten zufällig bestimmt.
                 </p>
+
                 <div id="payoutRows" class="payout-grid"></div>
+
                 <p>
-                    4 gleiche Symbole: doppelter Multiplikator.
-                    5 gleiche Symbole: fünffacher Multiplikator.
+                    Fünf Sheriffsterne ergeben den fixen Jackpot
+                    von 100'000 CHF Spielgeld.
+                    Die Auszahlung beinhaltet den ursprünglichen Einsatz.
                 </p>
             </details>
         </main>
