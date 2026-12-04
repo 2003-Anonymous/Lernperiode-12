@@ -157,7 +157,7 @@ Navid
 - [ ] Weitere Fahrzeugtypen wie Lastwagen und Motorräder hinzufügen
 - [ ] Wettereffekte und einen Tag-Nacht-Wechsel einbauen
 - [ ] Spielstatistiken und einen Verlauf der letzten Runden erstellen
-- [ ] Auto-Zählspiel mit der Casino-Homepage verbinden und Fehler beheben
+- [ ] Auto-Zählspiel mit Spielgeld bezahlen können
 
 Amar
 - [x] Gewinnwahrscheinlichkeiten der Slotmaschinen verbessern und Gewinnmultiplikatoren erhöhen.
