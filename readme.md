@@ -145,10 +145,10 @@ Ich habe alle Lose durchgetestet und ca. so 40 mal gekauft und festgestellt, das
 ## 04.12.26
 
 Joshua
-- [ ] Endpunkt für die Codes fertig programmieren.
-- [ ] Testcodes erstellen und in die Datenbank einfügen, Migration
-- [ ] Ort für das Einlösen der Codes auf der Homepage einfügen
-- [ ] Einlösstelle mit dem Backend verbinden
+- [x] Endpunkt für die Codes fertig programmieren.
+- [x] Testcodes erstellen und in die Datenbank einfügen, Migration
+- [x] Ort für das Einlösen der Codes auf der Homepage einfügen
+- [x] Einlösstelle mit dem Backend verbinden
 - [ ] Rangliste aller Spieler geordnet nach Geld
 
 Navid
