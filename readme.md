@@ -153,12 +153,13 @@ Joshua
 
 Navid
 
-- [ ] Staus und unterschiedliche Geschwindigkeiten der Autos programmieren
-- [ ] Weitere Fahrzeugtypen wie Lastwagen und Motorräder hinzufügen
-- [ ] Wettereffekte und einen Tag-Nacht-Wechsel einbauen
-- [ ] Spielstatistiken und einen Verlauf der letzten Runden erstellen
-- [ ] Auto-Zählspiel mit Spielgeld bezahlen können
-
+- [x] Staus und unterschiedliche Geschwindigkeiten der Autos programmieren
+- [x] Weitere Fahrzeugtypen wie Lastwagen und Motorräder hinzufügen
+- [x] Wettereffekte und einen Tag-Nacht-Wechsel einbauen
+- [x] Spielstatistiken und einen Verlauf der letzten Runden erstellen
+- [x] Auto-Zählspiel mit Spielgeld bezahlen können
+- [ ] 
+Heute habe ich mein Auto-Zählspiel weiterentwickelt. Ich habe Staus und unterschiedliche Geschwindigkeiten programmiert sowie neue Fahrzeugtypen wie Lastwagen und Motorräder hinzugefügt. Ausserdem habe ich Wettereffekte und einen Tag-Nacht-Wechsel eingebaut. Zusätzlich habe ich Spielstatistiken und einen Rundenverlauf erstellt. Zum Schluss habe ich ein Wettsystem mit virtuellem Spielgeld integriert und getestet.
 Amar
 - [x] Gewinnwahrscheinlichkeiten der Slotmaschinen verbessern und Gewinnmultiplikatoren erhöhen.
 - [x] Farben und Design der Mines-Spielfelder verbessern.
