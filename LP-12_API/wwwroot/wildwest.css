@@ -126,13 +126,15 @@ h1 span {
     box-shadow: 0 0 25px #b5813e55;
 }
 
+/* Jackpot */
+
 .jackpot-board {
     width: min(620px, 100%);
     margin: 12px auto 24px;
     border: 3px solid var(--gold);
     border-radius: 90px;
     text-align: center;
-    padding: 13px 18px;
+    padding: 16px 18px;
     background: linear-gradient(#3a2416, #1a110d);
     box-shadow: 0 0 28px #d6a75a33;
 }
@@ -153,7 +155,10 @@ h1 span {
 
 .jackpot-board small {
     color: #c6a77e;
+    font-size: 12px;
 }
+
+/* Slotmaschine */
 
 .machine-frame {
     padding: 17px 18px 11px;
@@ -252,6 +257,8 @@ h1 span {
     box-shadow: 0 0 35px #f5c35d;
 }
 
+/* Ergebnis */
+
 .result-panel {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
@@ -282,6 +289,8 @@ h1 span {
     color: #f1d39a;
     font-weight: bold;
 }
+
+/* Steuerung */
 
 .controls {
     display: flex;
@@ -357,6 +366,8 @@ button:hover:not(:disabled) {
     margin: 17px 0;
 }
 
+/* Gewinntabelle */
+
 .paytable {
     border: 1px solid #8d6c40;
     border-radius: 10px;
@@ -373,6 +384,7 @@ button:hover:not(:disabled) {
 .paytable p {
     color: #d5c3a9;
     font-size: 14px;
+    line-height: 1.6;
 }
 
 .payout-grid {
@@ -386,8 +398,9 @@ button:hover:not(:disabled) {
     align-items: center;
     gap: 10px;
     background: #2b2119;
-    padding: 8px;
+    padding: 12px;
     border-radius: 7px;
+    border: 1px solid #705332;
 }
 
 .payout-grid img {
@@ -401,11 +414,24 @@ button:hover:not(:disabled) {
 
 .payout-grid span {
     font-size: 13px;
+    line-height: 1.6;
 }
+
+.payout-grid .jackpot-row {
+    border-color: var(--gold);
+    color: #ffe5a0;
+}
+
+/* Mobile Ansicht */
 
 @media (max-width: 760px) {
     :root {
         --symbol-height: clamp(65px, 16vw, 110px);
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .cabinet {
@@ -456,5 +482,11 @@ button:hover:not(:disabled) {
 
     .payout-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reel-track.rolling {
+        animation: none;
     }
 }
