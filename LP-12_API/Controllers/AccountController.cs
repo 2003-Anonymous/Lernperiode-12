@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client.NativeInterop;
 
@@ -131,6 +132,7 @@ namespace LP_12_API.Controllers
         }
 
         [Authorize]
+        [EnableRateLimiting("redeem")]
         [HttpPost("me/redeem")]
         public async Task<ActionResult> Redeem([FromBody] RedeemRequest request)
         {
